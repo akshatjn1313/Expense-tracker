@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Splitter</title>
+    <style>
+        :root {
+            --color-white: rgba(255, 255, 255, 1);
+            --color-cream-50: rgba(252, 252, 249, 1);
+            --color-cream-100: rgba(255, 255, 253, 1);
+            --color-gray-200: rgba(245, 245, 245, 1);
+            --color-gray-300: rgba(167, 169, 169, 1);
+            --color-slate-500: rgba(98, 108, 113, 1);
+            --color-slate-900: rgba(19, 52, 59, 1);
+            --color-teal-500: rgba(33, 128, 141, 1);
+            --color-teal-600: rgba(29, 116, 128, 1);
+            --color-teal-700: rgba(26, 104, 115, 1);
+            --color-red-400: rgba(255, 84, 89, 1);
+            --color-red-500: rgba(192, 21, 47, 1);
+            --color-green-500: rgba(34, 197, 94, 1);
+            --color-orange-500: rgba(168, 75, 47, 1);
+
+            --color-background: var(--color-cream-50);
+            --color-surface: var(--color-cream-100);
+            --color-text: var(--color-slate-900);
+            --color-primary: var(--color-teal-500);
+            --color-primary-hover: var(--color-teal-600);
+            --color-border: rgba(33, 128, 141, 0.2);
+            --color-success: var(--color-green-500);
+            --color-error: var(--color-red-500);
+            --color-warning: var(--color-orange-500);
+
+            --font-family-base: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            --font-size-base: 14px;
+            --font-size-lg: 16px;
+            --font-size-xl: 18px;
+            --font-size-2xl: 20px;
+            --font-weight-medium: 500;
+            --font-weight-bold: 600;
+
+            --space-8: 8px;
+            --space-12: 12px;
+            --space-16: 16px;
+            --space-20: 20px;
+            --space-24: 24px;
+            --space-32: 32px;
+
+            --radius-base: 8px;
+            --radius-lg: 12px;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
+            --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-family-base);
+            background-color: var(--color-background);
+            color: var(--color-text);
+            margin: 0;
+            padding: var(--space-16);
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: var(--space-32);
+            border-bottom: 2px solid var(--color-border);
+            padding-bottom: var(--space-20);
+        }
+
+        h1 {
+            margin: 0;
+            font-size: var(--font-size-2xl);
+            color: var(--color-primary);
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-24);
+            margin-bottom: var(--space-32);
+        }
+
+        @media (max-width: 900px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-lg);
+            padding: var(--space-20);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .card h2 {
+            margin: 0 0 var(--space-16) 0;
+            font-size: var(--font-size-xl);
+            color: var(--color-primary);
+        }
+
+        .form-group {
+            margin-bottom: var(--space-16);
+        }
+
+        label {
+            display: block;
+            margin-bottom: var(--space-8);
+            font-weight: var(--font-weight-medium);
+            font-size: var(--font-size-base);
+        }
+
+        input, select {
+            width: 100%;
+            padding: var(--space-8) var(--space-12);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-base);
+            font-family: var(--font-family-base);
+            font-size: var(--font-size-base);
+            color: var(--color-text);
+            background-color: var(--color-white);
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px rgba(33, 128, 141, 0.2);
+        }
+
+        .button-group {
+            display: flex;
+            gap: var(--space-12);
+            margin-top: var(--space-16);
+        }
+
+        button {
+            flex: 1;
+            padding: var(--space-12) var(--space-16);
+            border: none;
+            border-radius: var(--radius-base);
+            font-weight: var(--font-weight-medium);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: var(--font-size-base);
+        }
+
+        .btn-primary {
+            background-color: var(--color-primary);
+            color: var(--color-white);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--color-primary-hover);
+        }
+
+        .btn-primary:active {
+            background-color: var(--color-teal-700);
+        }
+
+        .btn-secondary {
+            background-color: rgba(33, 128, 141, 0.1);
+            color: var(--color-primary);
+            border: 1px solid var(--color-primary);
+        }
+
+        .btn-secondary:hover {
+            background-color: rgba(33, 128, 141, 0.15);
+        }
+
+        .expense-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: var(--space-16);
+        }
+
+        .expense-table th {
+            background-color: rgba(33, 128, 141, 0.05);
+            padding: var(--space-12);
+            text-align: left;
+            font-weight: var(--font-weight-bold);
+            border-bottom: 2px solid var(--color-border);
+            font-size: var(--font-size-base);
+        }
+
+        .expense-table td {
+            padding: var(--space-12);
+            border-bottom: 1px solid var(--color-border);
+            font-size: var(--font-size-base);
+        }
+
+        .expense-table tr:hover {
+            background-color: rgba(33, 128, 141, 0.03);
+        }
+
+        .btn-delete {
+            background-color: var(--color-error);
+            color: var(--color-white);
+            padding: var(--space-8) var(--space-12);
+            font-size: 12px;
+            border-radius: var(--radius-base);
+        }
+
+        .btn-delete:hover {
+            background-color: var(--color-red-400);
+        }
+
+        .summary {
+            margin-top: var(--space-32);
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--space-16);
+            margin-top: var(--space-16);
+        }
+
+        .summary-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-lg);
+            padding: var(--space-16);
+            text-align: center;
+        }
+
+        .summary-card .name {
+            font-weight: var(--font-weight-bold);
+            color: var(--color-primary);
+            margin-bottom: var(--space-8);
+        }
+
+        .summary-card .label {
+            font-size: 12px;
+            color: var(--color-slate-500);
+            margin-bottom: var(--space-8);
+        }
+
+        .summary-card .value {
+            font-size: var(--font-size-xl);
+            font-weight: var(--font-weight-bold);
+        }
+
+        .balance-positive {
+            color: var(--color-success);
+        }
+
+        .balance-negative {
+            color: var(--color-error);
+        }
+
+        .balance-zero {
+            color: var(--color-slate-500);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: var(--space-16);
+            margin-bottom: var(--space-32);
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, var(--color-primary), var(--color-teal-600));
+            color: var(--color-white);
+            padding: var(--space-16);
+            border-radius: var(--radius-lg);
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: var(--font-size-base);
+            opacity: 0.9;
+            margin-bottom: var(--space-8);
+        }
+
+        .stat-value {
+            font-size: var(--font-size-2xl);
+            font-weight: var(--font-weight-bold);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: var(--space-32);
+            color: var(--color-slate-500);
+        }
+
+        .section-title {
+            font-size: var(--font-size-lg);
+            font-weight: var(--font-weight-bold);
+            margin: var(--space-24) 0 var(--space-16) 0;
+            color: var(--color-primary);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>💰 Expense Splitter</h1>
+            <p>Track and split expenses among 6 friends</p>
+        </header>
+
+        <div class="stats" id="stats"></div>
+
+        <div class="content">
+            <div class="card">
+                <h2>Add New Expense</h2>
+                <div class="form-group">
+                    <label for="description">Description</label>
+                    <input type="text" id="description" placeholder="e.g., Pizza, Petrol, etc.">
+                </div>
+                <div class="form-group">
+                    <label for="amount">Amount (₹)</label>
+                    <input type="number" id="amount" placeholder="0" min="0" step="1">
+                </div>
+                <div class="form-group">
+                    <label for="paid_by">Paid By</label>
+                    <select id="paid_by">
+                        <option value="">-- Select Person --</option>
+                        <option value="Anmol">Anmol</option>
+                        <option value="Akshat">Akshat</option>
+                        <option value="Mayank">Mayank</option>
+                        <option value="Ashwini">Ashwini</option>
+                        <option value="Saurabh">Saurabh</option>
+                        <option value="Jyoti">Jyoti</option>
+                    </select>
+                </div>
+                <div class="button-group">
+                    <button class="btn-primary" onclick="addExpense()">Add Expense</button>
+                    <button class="btn-secondary" onclick="clearAllExpenses()">Clear All</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Summary</h2>
+                <div class="summary-grid" id="summary"></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Expense History</h2>
+            <div id="expenseList"></div>
+        </div>
+    </div>
+
+    <script>
+        const people = ["Anmol", "Akshat", "Mayank", "Ashwini", "Saurabh", "Jyoti"];
+
+        const initialExpenses = [
+            {description: "breakfast", amount: 245, paid_by: "Mayank"},
+            {description: "movie", amount: 1224, paid_by: "Saurabh"},
+            {description: "car", amount: 300, paid_by: "Akshat"},
+            {description: "nasha", amount: 55, paid_by: "Akshat"},
+            {description: "khana", amount: 1550, paid_by: "Mayank"},
+            {description: "auto", amount: 130, paid_by: "Mayank"},
+            {description: "auto", amount: 75, paid_by: "Akshat"},
+            {description: "auto", amount: 75, paid_by: "Saurabh"},
+            {description: "other", amount: 303, paid_by: "Ashwini"},
+            {description: "pizza", amount: 352, paid_by: "Akshat"},
+            {description: "daru", amount: 3420, paid_by: "Akshat"},
+            {description: "other", amount: 300, paid_by: "Mayank"},
+            {description: "petrol", amount: 600, paid_by: "Akshat"},
+            {description: "scooty", amount: 1800, paid_by: "Akshat"},
+            {description: "khana", amount: 1800, paid_by: "Mayank"},
+            {description: "scooty", amount: 1000, paid_by: "Anmol"},
+            {description: "coffee", amount: 115, paid_by: "Akshat"},
+        ];
+
+        let expenses = JSON.parse(localStorage.getItem("expenses")) || initialExpenses;
+
+        function saveExpenses() {
+            localStorage.setItem("expenses", JSON.stringify(expenses));
+        }
+
+        function calculateTotals() {
+            const totals = {};
+            people.forEach(p => totals[p] = 0);
+            expenses.forEach(e => {
+                totals[e.paid_by] += e.amount;
+            });
+            return totals;
+        }
+
+        function calculateBalances() {
+            const totals = calculateTotals();
+            const grandTotal = Object.values(totals).reduce((a, b) => a + b, 0);
+            const perHead = grandTotal / people.length;
+
+            const balances = {};
+            people.forEach(p => {
+                balances[p] = totals[p] - perHead;
+            });
+            return { balances, grandTotal, perHead, totals };
+        }
+
+        function addExpense() {
+            const description = document.getElementById("description").value.trim();
+            const amount = parseFloat(document.getElementById("amount").value);
+            const paid_by = document.getElementById("paid_by").value;
+
+            if (!description || !amount || amount <= 0 || !paid_by) {
+                alert("Please fill all fields with valid values");
+                return;
+            }
+
+            expenses.push({ description, amount, paid_by });
+            saveExpenses();
+
+            document.getElementById("description").value = "";
+            document.getElementById("amount").value = "";
+            document.getElementById("paid_by").value = "";
+
+            render();
+        }
+
+        function deleteExpense(index) {
+            expenses.splice(index, 1);
+            saveExpenses();
+            render();
+        }
+
+        function clearAllExpenses() {
+            if (confirm("Are you sure? This will delete all expenses.")) {
+                expenses = [];
+                saveExpenses();
+                render();
+            }
+        }
+
+        function render() {
+            renderStats();
+            renderSummary();
+            renderExpenseList();
+        }
+
+        function renderStats() {
+            const { grandTotal, perHead } = calculateBalances();
+            const html = `
+                <div class="stat-box">
+                    <div class="stat-label">Total Spent</div>
+                    <div class="stat-value">₹${grandTotal.toLocaleString('en-IN')}</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Per Person Share</div>
+                    <div class="stat-value">₹${Math.round(perHead).toLocaleString('en-IN')}</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Total Expenses</div>
+                    <div class="stat-value">${expenses.length}</div>
+                </div>
+            `;
+            document.getElementById("stats").innerHTML = html;
+        }
+
+        function renderSummary() {
+            const { balances, perHead } = calculateBalances();
+            const totals = calculateTotals();
+
+            let html = "";
+            people.forEach(p => {
+                const balance = balances[p];
+                const total = totals[p];
+                const balanceClass = balance > 0 ? "balance-positive" : balance < 0 ? "balance-negative" : "balance-zero";
+                const balanceText = balance > 0 ? `+₹${Math.round(balance)}` : `₹${Math.round(balance)}`;
+
+                html += `
+                    <div class="summary-card">
+                        <div class="name">${p}</div>
+                        <div class="label">Paid</div>
+                        <div class="value">₹${total.toLocaleString('en-IN')}</div>
+                        <div class="label">Share</div>
+                        <div class="value">₹${Math.round(perHead).toLocaleString('en-IN')}</div>
+                        <div class="label">Balance</div>
+                        <div class="value ${balanceClass}">${balanceText}</div>
+                    </div>
+                `;
+            });
+
+            document.getElementById("summary").innerHTML = html;
+        }
+
+        function renderExpenseList() {
+            if (expenses.length === 0) {
+                document.getElementById("expenseList").innerHTML = '<div class="empty-state">No expenses yet. Add one!</div>';
+                return;
+            }
+
+            let html = `
+                <table class="expense-table">
+                    <thead>
+                        <tr>
+                            <th>Description</th>
+                            <th>Amount (₹)</th>
+                            <th>Paid By</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            expenses.forEach((e, i) => {
+                html += `
+                    <tr>
+                        <td>${e.description}</td>
+                        <td>₹${e.amount.toLocaleString('en-IN')}</td>
+                        <td><strong>${e.paid_by}</strong></td>
+                        <td><button class="btn-delete" onclick="deleteExpense(${i})">Delete</button></td>
+                    </tr>
+                `;
+            });
+
+            html += `</tbody></table>`;
+            document.getElementById("expenseList").innerHTML = html;
+        }
+
+        render();
+    </script>
+</body>
+</html>
